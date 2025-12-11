@@ -1,0 +1,168 @@
+================================================================================
+Launch4j VM Options 설정 방법
+================================================================================
+
+[문제]
+─────────────────────────────────────────
+
+Launch4j 버전에 따라 "Header" 탭이 없거나 VM options 설정 위치가 다를 수 있습니다.
+
+
+[해결 방법 1] JRE 탭에서 VM Options 설정
+─────────────────────────────────────────
+
+1. Launch4j 열기
+
+2. [JRE] 탭 클릭
+
+3. "JVM options" 또는 "VM options" 입력란 찾기
+   - JRE 탭 하단에 있을 수 있음
+   - 또는 "Advanced" 섹션에 있을 수 있음
+
+4. 다음 내용 입력:
+   
+   --module-path "C:\Users\mkm05\.m2\repository\org\openjfx\javafx-controls\21.0.6;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-fxml\21.0.6;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-base\21.0.6;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-graphics\21.0.6" --add-modules javafx.controls,javafx.fxml
+
+
+[해결 방법 2] Classpath 탭만 사용 (VM Options 없이)
+─────────────────────────────────────────
+
+VM Options 없이 Classpath만으로도 작동할 수 있습니다:
+
+1. [Basic 탭]
+   - Output file: target/PCTProject.exe
+   - Jar: target/demo-1.0-SNAPSHOT.jar
+
+2. [Classpath 탭]
+   - "Custom classpath" 체크
+   - 다음 jar 파일들 추가 (각각 별도 라인):
+     
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-base\21.0.6\javafx-base-21.0.6.jar
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-controls\21.0.6\javafx-controls-21.0.6.jar
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-fxml\21.0.6\javafx-fxml-21.0.6.jar
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-graphics\21.0.6\javafx-graphics-21.0.6.jar
+
+3. [JRE 탭]
+   - Min JRE version: 21.0
+   - 나머지는 비워두기
+
+4. Build wrapper 실행
+
+
+[해결 방법 3] Launch4j XML 파일 직접 편집
+─────────────────────────────────────────
+
+1. Launch4j에서 설정 완료 후:
+   - File → Save config
+   - 설정을 XML 파일로 저장 (예: launch4j-config.xml)
+
+2. XML 파일 열기 (메모장 또는 텍스트 에디터)
+
+3. <jre> 섹션에 <opt> 태그 추가:
+   
+   <jre>
+       <minVersion>21.0</minVersion>
+       <opt>--module-path "C:\Users\mkm05\.m2\repository\org\openjfx\javafx-controls\21.0.6;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-fxml\21.0.6;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-base\21.0.6;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-graphics\21.0.6" --add-modules javafx.controls,javafx.fxml</opt>
+   </jre>
+
+4. XML 파일 저장
+
+5. Launch4j에서:
+   - File → Load config
+   - 편집한 XML 파일 불러오기
+
+6. Build wrapper 실행
+
+
+[해결 방법 4] Launch4j 버전 확인 및 업데이트
+─────────────────────────────────────────
+
+1. Launch4j에서:
+   - Help → About
+   - 버전 확인
+
+2. 최신 버전 다운로드:
+   - https://launch4j.sourceforge.net/
+   - 최신 버전 설치
+
+3. 최신 버전에서는 UI가 개선되어 있을 수 있음
+
+
+[해결 방법 5] 배치 파일 래퍼 사용 (가장 간단)
+─────────────────────────────────────────
+
+EXE 대신 배치 파일로 실행:
+
+1. run.bat 파일 생성 (target 폴더에):
+
+@echo off
+cd /d "%~dp0"
+java --module-path "C:\Users\mkm05\.m2\repository\org\openjfx\javafx-controls\21.0.6;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-fxml\21.0.6;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-base\21.0.6;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-graphics\21.0.6" --add-modules javafx.controls,javafx.fxml -jar demo-1.0-SNAPSHOT.jar
+pause
+
+2. 배치 파일 더블클릭하여 실행
+
+3. EXE처럼 사용 가능 (단, .bat 파일)
+
+
+[해결 방법 6] Launch4j 탭 확인
+─────────────────────────────────────────
+
+Launch4j의 모든 탭 확인:
+
+1. Basic 탭
+2. JRE 탭
+   - 여기에 "JVM options" 또는 "VM options" 있을 수 있음
+3. Classpath 탭
+4. Version info 탭
+5. Header 탭 (없을 수 있음)
+6. Advanced 탭 (있을 수 있음)
+
+각 탭을 확인하여 VM options 입력란 찾기
+
+
+[권장 해결책]
+─────────────────────────────────────────
+
+✅ 가장 간단: 해결 방법 2 (Classpath만 사용)
+   - VM Options 없이 Classpath만으로 시도
+   - 대부분의 경우 작동함
+
+✅ 확실한 방법: 해결 방법 3 (XML 직접 편집)
+   - Launch4j 설정을 XML로 저장
+   - XML 파일에서 직접 편집
+   - 다시 불러오기
+
+✅ 임시 해결: 해결 방법 5 (배치 파일)
+   - EXE 대신 배치 파일 사용
+   - 가장 확실하게 작동
+
+
+[Classpath 탭 사용법 상세]
+─────────────────────────────────────────
+
+1. Launch4j에서 [Classpath] 탭 클릭
+
+2. "Custom classpath" 체크박스 체크
+
+3. "Add" 버튼 클릭 또는 직접 입력란에 경로 입력
+
+4. 각 jar 파일을 별도 라인에 입력:
+   
+   첫 번째 라인:
+   C:\Users\mkm05\.m2\repository\org\openjfx\javafx-base\21.0.6\javafx-base-21.0.6.jar
+   
+   두 번째 라인:
+   C:\Users\mkm05\.m2\repository\org\openjfx\javafx-controls\21.0.6\javafx-controls-21.0.6.jar
+   
+   세 번째 라인:
+   C:\Users\mkm05\.m2\repository\org\openjfx\javafx-fxml\21.0.6\javafx-fxml-21.0.6.jar
+   
+   네 번째 라인:
+   C:\Users\mkm05\.m2\repository\org\openjfx\javafx-graphics\21.0.6\javafx-graphics-21.0.6.jar
+
+5. Build wrapper 실행
+
+
+================================================================================
+

@@ -1,0 +1,112 @@
+================================================================================
+이클립스에서 JavaFXProject_PCT 프로젝트 열기 (초보자용 가이드)
+================================================================================
+
+[방법 1] 가장 쉬운 방법 (추천)
+─────────────────────────────────────────
+
+1단계: 이클립스 실행
+   - 이클립스를 실행합니다
+
+2단계: Import 메뉴 열기
+   - 메뉴바에서 File 클릭
+   - 또는 키보드 단축키: Alt + F
+   - 그 다음 Import... 클릭
+   - 또는 키보드 단축키: Ctrl + Shift + O
+
+3단계: 프로젝트 타입 선택
+   Import 창이 열리면:
+   
+   옵션 A) Maven 옵션이 보이는 경우:
+   ┌─────────────────────────────┐
+   │ Maven                      ▼│
+   │   └─ Existing Maven Projects│  ← 이것 선택
+   └─────────────────────────────┘
+   
+   옵션 B) Maven 옵션이 안 보이는 경우:
+   ┌─────────────────────────────┐
+   │ General                    ▼│
+   │   └─ Existing Projects      │  ← 이것 선택
+   │      into Workspace         │
+   └─────────────────────────────┘
+
+4단계: 프로젝트 폴더 선택
+   - Next 버튼 클릭
+   - "Select root directory:" 오른쪽의 Browse... 버튼 클릭
+   - 다음 경로로 이동:
+     C:\Users\mkm05\OneDrive\문서\CursorAI_project\Java_project\JavaFXProject_PCT
+   - 폴더 선택 후 OK 클릭
+
+5단계: 프로젝트 확인 및 Import
+   - 프로젝트 이름이 체크박스와 함께 목록에 나타납니다
+   - 체크가 되어 있는지 확인 (✅)
+   - Finish 버튼 클릭
+
+6단계: Maven 변환 (방법 B를 사용한 경우)
+   - Package Explorer에서 프로젝트 이름을 우클릭
+   - Configure → Convert to Maven Project 클릭
+   - 잠시 기다리면 Maven이 의존성을 자동으로 다운로드합니다
+
+
+[방법 2] 파일 탐색기에서 직접 열기
+─────────────────────────────────────────
+
+1단계: 파일 탐색기에서 프로젝트 폴더 열기
+   - 파일 탐색기를 열고 다음 경로로 이동:
+     C:\Users\mkm05\OneDrive\문서\CursorAI_project\Java_project\JavaFXProject_PCT
+
+2단계: 이클립스로 드래그
+   - 이클립스의 Package Explorer 영역에 폴더를 드래그 앤 드롭
+   - 또는 폴더를 우클릭 → "Open With" → Eclipse 선택
+
+
+[방법 3] Workspace에서 직접 열기
+─────────────────────────────────────────
+
+1단계: 이클립스 Workspace 설정
+   - File → Switch Workspace → Other...
+   - 다음 경로 입력:
+     C:\Users\mkm05\OneDrive\문서\CursorAI_project\Java_project
+   - OK 클릭 → 이클립스 재시작
+
+2단계: 프로젝트 Import
+   - File → Import
+   - 위의 [방법 1] 단계를 따릅니다
+
+
+[확인 방법]
+─────────────────────────────────────────
+
+프로젝트가 성공적으로 열렸는지 확인:
+
+✅ Package Explorer에 "JavaFXProject_PCT" 프로젝트가 보임
+✅ src/main/java/app/MainApp.java 파일이 보임
+✅ 프로젝트에 오류 표시(빨간 X)가 없음
+
+오류가 있다면:
+   - 프로젝트 우클릭 → Maven → Update Project
+   - "Force Update of Snapshots/Releases" 체크
+   - OK 클릭
+
+
+[실행 방법]
+─────────────────────────────────────────
+
+프로젝트를 열었다면 실행:
+
+1. MainApp.java 파일 열기
+   - src/main/java/app/MainApp.java 더블클릭
+
+2. 실행
+   - 파일 위에서 우클릭 → Run As → Java Application
+   - 또는 메뉴: Run → Run As → Java Application
+   - 또는 단축키: Ctrl + F11
+
+3. JavaFX 오류가 나면:
+   - Run → Run Configurations...
+   - Arguments 탭 → VM arguments에 추가:
+     --module-path "target/classes" --add-modules javafx.controls,javafx.fxml
+
+
+================================================================================
+

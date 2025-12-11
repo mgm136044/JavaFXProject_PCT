@@ -120,8 +120,8 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <source>24</source>
-                    <target>24</target>
+                    <source>21</source>
+                    <target>21</target>
                 </configuration>
             </plugin>
             <plugin>
@@ -138,6 +138,62 @@
                 <version>3.1.0</version>
                 <configuration>
                     <mainClass>app.MainApp</mainClass>
+                </configuration>
+            </plugin>
+            <!-- EXE 파일 생성용 플러그인 (Fat JAR) -->
+            <!-- 주의: JavaFX는 모듈 시스템을 사용하므로 단순 JAR 포함만으로는 작동하지 않습니다 -->
+            <!-- Launch4j에서 JavaFX 모듈 경로를 별도로 지정해야 합니다 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.4.1</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>app.MainApp</mainClass>
+                                </transformer>
+                            </transformers>
+                            <!-- JavaFX 모듈은 제외 (모듈 시스템 사용) -->
+                            <filters>
+                                <filter>
+                                    <artifact>org.openjfx:*</artifact>
+                                    <excludes>
+                                        <exclude>module-info.class</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- EXE 파일 생성용 플러그인 (jpackage - Java 런타임 포함) -->
+            <!-- 주의: jpackage는 JDK에 포함되어 있습니다. JAVA_HOME이 JDK를 가리켜야 합니다. -->
+            <plugin>
+                <groupId>org.panteleyev</groupId>
+                <artifactId>jpackage-maven-plugin</artifactId>
+                <version>1.6.5</version>
+                <configuration>
+                    <name>PCTProject</name>
+                    <appVersion>1.0</appVersion>
+                    <vendor>Your Name</vendor>
+                    <destination>target/dist</destination>
+                    <module>app.MainApp</module>
+                    <runtimeImage>target/runtime-image</runtimeImage>
+                    <!-- jpackage 경로를 명시적으로 지정 -->
+                    <toolHome>C:\Program Files\Eclipse Adoptium\jdk-21.0.9.10-hotspot</toolHome>
+                    <javaOptions>
+                        <option>--enable-preview</option>
+                    </javaOptions>
+                    <winDirChooser>true</winDirChooser>
+                    <winMenu>true</winMenu>
+                    <winMenuGroup>PCT Project</winMenuGroup>
+                    <winShortcut>true</winShortcut>
                 </configuration>
             </plugin>
         </plugins>

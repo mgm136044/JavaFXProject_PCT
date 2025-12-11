@@ -1,0 +1,222 @@
+================================================================================
+EXE 파일 실행 오류 해결 가이드
+================================================================================
+
+[일반적인 오류 원인]
+─────────────────────────────────────────
+
+1. Java가 설치되어 있지 않음
+2. Java 버전이 맞지 않음 (21.0 이상 필요)
+3. JAR 파일 경로 문제
+4. JavaFX 모듈 문제
+5. Launch4j 설정 오류
+
+
+[오류 확인 방법]
+─────────────────────────────────────────
+
+1. EXE 파일 더블클릭 시 나타나는 오류 메시지 확인:
+   
+   - "This application requires a Java Runtime Environment"
+     → Java가 설치되지 않았거나 찾을 수 없음
+   
+   - "Error: JavaFX runtime components are missing"
+     → JavaFX 모듈 문제
+   
+   - "Could not find or load main class"
+     → JAR 파일 경로 문제
+   
+   - 아무 반응 없음
+     → Java 경로 문제 또는 숨겨진 오류
+
+
+[해결 방법 1] Java 설치 확인
+─────────────────────────────────────────
+
+1. PowerShell에서 Java 확인:
+   
+   java -version
+   
+   출력 예시:
+   openjdk version "21.0.8" ...
+   
+   → 버전이 21.0 이상이어야 함
+
+2. Java가 없거나 버전이 낮으면:
+   - Java 21 다운로드: https://adoptium.net/
+   - 설치 후 재부팅 (선택사항)
+   - EXE 다시 실행
+
+
+[해결 방법 2] Launch4j 설정 확인
+─────────────────────────────────────────
+
+1. Launch4j 다시 열기
+2. 설정 확인:
+   
+   [Basic 탭]
+   - Output file: 올바른 경로인지 확인
+   - Jar: JAR 파일 경로가 올바른지 확인
+     → 상대 경로 대신 절대 경로 사용 권장
+   
+   [JRE 탭]
+   - Min JRE version: 21.0 (또는 1.8)
+   - JRE path: 비워두기 (시스템 JRE 사용)
+   
+   [Classpath 탭]
+   - 필요시 JAR 파일 경로 추가
+
+3. 다시 Build wrapper 실행
+
+
+[해결 방법 3] JAR 파일 직접 실행 테스트
+─────────────────────────────────────────
+
+EXE가 문제인지 JAR 자체가 문제인지 확인:
+
+1. PowerShell에서 JAR 직접 실행:
+   
+   cd C:\Users\mkm05\OneDrive\문서\CursorAI_project\Java_project\JavaFXProject_PCT\target
+   
+   java -jar demo-1.0-SNAPSHOT.jar
+   
+   또는 JavaFX 모듈 포함:
+   
+   java --module-path "C:\Users\mkm05\.m2\repository\org\openjfx\javafx-controls\21.0.6\javafx-controls-21.0.6.jar;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-fxml\21.0.6\javafx-fxml-21.0.6.jar;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-base\21.0.6\javafx-base-21.0.6.jar;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-graphics\21.0.6\javafx-graphics-21.0.6.jar" --add-modules javafx.controls,javafx.fxml -jar demo-1.0-SNAPSHOT.jar
+
+2. JAR가 실행되면:
+   → Launch4j 설정 문제
+   → Launch4j 설정 다시 확인
+
+3. JAR도 실행 안 되면:
+   → JAR 파일 자체 문제
+   → Maven으로 다시 빌드 필요
+
+
+[해결 방법 4] Launch4j 재설정 (절대 경로 사용)
+─────────────────────────────────────────
+
+상대 경로 대신 절대 경로 사용:
+
+1. Launch4j 열기
+
+2. [Basic 탭]
+   - Output file: 
+     C:\Users\mkm05\OneDrive\문서\CursorAI_project\Java_project\JavaFXProject_PCT\target\PCTProject.exe
+     (전체 경로 입력)
+   
+   - Jar:
+     C:\Users\mkm05\OneDrive\문서\CursorAI_project\Java_project\JavaFXProject_PCT\target\demo-1.0-SNAPSHOT.jar
+     (전체 경로 입력)
+
+3. [JRE 탭]
+   - Min JRE version: 21.0
+   - Bundled JRE: 비워두기
+   - JRE path: 비워두기
+
+4. [Classpath 탭]
+   - 필요시 JavaFX jar 파일들 추가:
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-controls\21.0.6\javafx-controls-21.0.6.jar
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-fxml\21.0.6\javafx-fxml-21.0.6.jar
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-base\21.0.6\javafx-base-21.0.6.jar
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-graphics\21.0.6\javafx-graphics-21.0.6.jar
+
+5. Build wrapper 다시 실행
+
+
+[해결 방법 5] Fat JAR 재생성
+─────────────────────────────────────────
+
+JAR 파일에 문제가 있을 수 있으므로 다시 생성:
+
+1. 이클립스에서:
+   - 프로젝트 우클릭 → Run As → Maven build...
+   - Goals: clean package
+   - Run
+
+2. target 폴더 확인:
+   - demo-1.0-SNAPSHOT.jar 파일이 있는지 확인
+   - 파일 크기가 0이 아닌지 확인
+
+3. Launch4j에서 새로 생성된 JAR 사용
+
+
+[해결 방법 6] Launch4j XML 설정 파일 저장 및 확인
+─────────────────────────────────────────
+
+1. Launch4j에서:
+   - File → Save config
+   - 설정을 XML 파일로 저장
+
+2. XML 파일 확인:
+   - jar 경로가 올바른지 확인
+   - jre 경로가 올바른지 확인
+
+3. 필요시 수동으로 XML 편집 후:
+   - File → Load config로 다시 불러오기
+
+
+[해결 방법 7] 명령줄에서 오류 확인
+─────────────────────────────────────────
+
+EXE 파일을 명령줄에서 실행하여 오류 메시지 확인:
+
+1. PowerShell 열기
+
+2. EXE 파일 위치로 이동:
+   
+   cd C:\Users\mkm05\OneDrive\문서\CursorAI_project\Java_project\JavaFXProject_PCT\target
+
+3. EXE 실행:
+   
+   .\PCTProject.exe
+   
+   → 오류 메시지가 화면에 표시됨
+
+
+[해결 방법 8] JavaFX 모듈 포함 EXE 만들기
+─────────────────────────────────────────
+
+JavaFX가 포함된 Fat JAR를 사용했는지 확인:
+
+1. Maven Shade Plugin이 pom.xml에 있는지 확인
+   (이미 추가되어 있음)
+
+2. JAR 파일이 Fat JAR인지 확인:
+   - 파일 크기가 큰지 확인 (수십 MB)
+   - 작으면 (수 KB) Fat JAR가 아님
+
+3. Fat JAR 재생성:
+   - clean package 실행
+   - target/demo-1.0-SNAPSHOT.jar 확인
+
+
+[디버깅 체크리스트]
+─────────────────────────────────────────
+
+□ Java 21 이상 설치되어 있는가?
+□ java -version 명령이 작동하는가?
+□ JAR 파일이 직접 실행되는가?
+□ JAR 파일 경로가 올바른가? (절대 경로 사용)
+□ Launch4j의 Min JRE version이 올바른가?
+□ Fat JAR가 생성되었는가?
+□ EXE 파일이 생성되었는가?
+□ 오류 메시지가 무엇인가?
+
+
+[가장 확실한 해결책]
+─────────────────────────────────────────
+
+1. JAR 파일 직접 실행 테스트
+   → JAR가 실행되면 Launch4j 설정 문제
+   → JAR도 안 되면 JAR 빌드 문제
+
+2. Launch4j에서 절대 경로 사용
+   → 상대 경로 대신 전체 경로 입력
+
+3. JavaFX 포함 확인
+   → Fat JAR 사용 (Maven Shade Plugin)
+
+
+================================================================================
+

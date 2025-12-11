@@ -1,0 +1,166 @@
+================================================================================
+JavaFX 모듈 오류 최종 해결 방법
+================================================================================
+
+[문제 원인]
+─────────────────────────────────────────
+
+JavaFX는 Java 모듈 시스템을 사용합니다.
+Maven Shade Plugin으로 만든 Fat JAR에는 JavaFX 모듈이 제대로 포함되지 않습니다.
+따라서 JAR 실행 시 JavaFX 모듈을 찾을 수 없습니다.
+
+
+[해결 방법 1] JavaFX SDK 다운로드 및 사용 (가장 확실함)
+─────────────────────────────────────────
+
+1단계: JavaFX SDK 다운로드
+───────────────────────
+
+1. https://openjfx.io/ 접속
+2. "Download" 클릭
+3. JavaFX 21.0.6 SDK 다운로드 (Windows용)
+4. 압축 해제 (예: C:\javafx-sdk-21.0.6)
+
+
+2단계: Launch4j 설정
+───────────────────────
+
+1. Launch4j 열기
+
+2. [Basic 탭]
+   - Output file: target/PCTProject.exe
+   - Jar: target/demo-1.0-SNAPSHOT.jar
+
+3. [JRE 탭]
+   - Min JRE version: 21.0
+   - Bundled JRE: 비워두기
+   - JRE path: 비워두기
+
+4. [Classpath 탭] (중요!)
+   - "Custom classpath" 체크
+   - 다음 경로들 추가 (각각 별도 라인):
+     
+     C:\javafx-sdk-21.0.6\lib\javafx.base.jar
+     C:\javafx-sdk-21.0.6\lib\javafx.controls.jar
+     C:\javafx-sdk-21.0.6\lib\javafx.fxml.jar
+     C:\javafx-sdk-21.0.6\lib\javafx.graphics.jar
+     C:\javafx-sdk-21.0.6\lib\javafx.swing.jar
+     C:\javafx-sdk-21.0.6\lib\javafx.web.jar
+     C:\javafx-sdk-21.0.6\lib\javafx.media.jar
+
+5. [Header 탭] (선택사항)
+   - VM options에 추가:
+     --module-path "C:\javafx-sdk-21.0.6\lib" --add-modules javafx.controls,javafx.fxml
+
+6. Build wrapper 실행
+
+
+[해결 방법 2] Maven 로컬 저장소 경로 사용
+─────────────────────────────────────────
+
+JavaFX SDK를 다운로드하지 않고 Maven이 다운로드한 jar 파일 사용:
+
+1. Launch4j 열기
+
+2. [Classpath 탭]
+   - "Custom classpath" 체크
+   - 다음 경로들 추가:
+     
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-base\21.0.6\javafx-base-21.0.6.jar
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-controls\21.0.6\javafx-controls-21.0.6.jar
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-fxml\21.0.6\javafx-fxml-21.0.6.jar
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-graphics\21.0.6\javafx-graphics-21.0.6.jar
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-swing\21.0.6\javafx-swing-21.0.6.jar
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-web\21.0.6\javafx-web-21.0.6.jar
+     C:\Users\mkm05\.m2\repository\org\openjfx\javafx-media\21.0.6\javafx-media-21.0.6.jar
+
+3. [Header 탭]
+   - VM options:
+     --module-path "C:\Users\mkm05\.m2\repository\org\openjfx\javafx-controls\21.0.6;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-fxml\21.0.6;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-base\21.0.6;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-graphics\21.0.6" --add-modules javafx.controls,javafx.fxml
+
+4. Build wrapper 실행
+
+
+[해결 방법 3] jlink로 커스텀 런타임 이미지 만들기 (고급)
+─────────────────────────────────────────
+
+JavaFX를 포함한 커스텀 런타임 이미지 생성:
+
+1. 이클립스에서:
+   - 프로젝트 우클릭 → Run As → Maven build...
+   - Goals: clean compile javafx:jlink
+   - Run
+
+2. target/runtime-image 폴더에 런타임 이미지 생성됨
+
+3. 이 런타임 이미지를 사용하여 EXE 생성
+   (복잡하므로 방법 1 또는 2 권장)
+
+
+[해결 방법 4] 배치 파일로 실행 (임시 해결책)
+─────────────────────────────────────────
+
+EXE 대신 배치 파일로 실행:
+
+1. run.bat 파일 생성:
+
+@echo off
+cd /d "%~dp0"
+java --module-path "C:\javafx-sdk-21.0.6\lib" --add-modules javafx.controls,javafx.fxml -jar demo-1.0-SNAPSHOT.jar
+pause
+
+2. JAR 파일과 같은 폴더에 배치
+3. 배치 파일 더블클릭하여 실행
+
+
+[권장 해결책]
+─────────────────────────────────────────
+
+✅ 가장 확실한 방법: 해결 방법 1 (JavaFX SDK 다운로드)
+   - JavaFX SDK를 직접 다운로드하여 사용
+   - Launch4j의 Classpath에 추가
+   - 가장 안정적이고 확실함
+
+✅ 빠른 방법: 해결 방법 2 (Maven 로컬 저장소 사용)
+   - 이미 다운로드된 Maven 의존성 사용
+   - 추가 다운로드 불필요
+   - 경로만 지정하면 됨
+
+
+[Launch4j Classpath 탭 사용법]
+─────────────────────────────────────────
+
+1. Launch4j에서 [Classpath] 탭 클릭
+
+2. "Custom classpath" 체크박스 체크
+
+3. "Add" 버튼 클릭하여 각 jar 파일 경로 추가
+   - 또는 직접 입력란에 한 줄씩 입력
+
+4. 모든 JavaFX jar 파일 추가:
+   - javafx-base.jar
+   - javafx-controls.jar
+   - javafx-fxml.jar
+   - javafx-graphics.jar
+   - (필요한 것만 추가해도 됨)
+
+5. Build wrapper 실행
+
+
+[확인 방법]
+─────────────────────────────────────────
+
+1. EXE 파일 생성 확인
+   - target/PCTProject.exe 파일 존재 확인
+
+2. EXE 실행 테스트
+   - 더블클릭하여 실행
+   - JavaFX 창이 나타나면 성공!
+
+3. 오류 발생 시
+   - 명령줄에서 실행하여 오류 메시지 확인:
+     PowerShell에서: .\target\PCTProject.exe
+
+
+================================================================================
+

@@ -1,0 +1,118 @@
+================================================================================
+이클립스 "Module javafx.controls not found" 오류 해결 방법
+================================================================================
+
+[방법 1] Maven으로 실행 (가장 쉬움, 추천!)
+─────────────────────────────────────────
+
+이 방법이 가장 간단하고 확실합니다:
+
+1단계: 프로젝트 빌드
+   - 프로젝트 우클릭
+   - Run As → Maven build...
+   - Goals에 입력: clean compile
+   - Run 클릭
+
+2단계: Maven으로 실행
+   - 프로젝트 우클릭
+   - Run As → Maven build...
+   - Goals에 입력: javafx:run
+   - Run 클릭
+
+   또는
+
+   - 프로젝트 우클릭
+   - Run As → Maven build... (이전 설정 재사용)
+   - Goals에 입력: clean javafx:run
+   - Run 클릭
+
+→ 이렇게 하면 Maven이 자동으로 JavaFX를 찾아서 실행합니다!
+
+
+[방법 2] Run Configuration으로 VM Arguments 설정
+─────────────────────────────────────────
+
+1단계: Maven 의존성 다운로드 확인
+   - 프로젝트 우클릭 → Maven → Update Project
+   - "Force Update of Snapshots/Releases" 체크
+   - OK 클릭
+   - 완료될 때까지 기다립니다 (몇 분 소요)
+
+2단계: JavaFX jar 파일 위치 찾기
+   Maven이 다운로드한 JavaFX는 보통 다음 위치에 있습니다:
+   
+   C:\Users\mkm05\.m2\repository\org\openjfx\javafx-controls\21.0.6\
+   C:\Users\mkm05\.m2\repository\org\openjfx\javafx-fxml\21.0.6\
+   C:\Users\mkm05\.m2\repository\org\openjfx\javafx-base\21.0.6\
+   
+   이 폴더들에 있는 jar 파일들의 경로를 모두 모아야 합니다.
+
+3단계: Run Configuration 설정
+   a) Run → Run Configurations... 클릭
+   
+   b) Java Application 우클릭 → New Configuration
+   
+   c) 설정:
+      - Name: MainApp
+      - Project: JavaFXProject_PCT 선택
+      - Main class: app.MainApp 입력
+   
+   d) Arguments 탭 클릭
+   
+   e) VM arguments에 다음을 입력:
+      
+      방법 A) Maven 로컬 저장소 경로 사용:
+      
+      --module-path "C:\Users\mkm05\.m2\repository\org\openjfx\javafx-controls\21.0.6\javafx-controls-21.0.6.jar;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-fxml\21.0.6\javafx-fxml-21.0.6.jar;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-base\21.0.6\javafx-base-21.0.6.jar;C:\Users\mkm05\.m2\repository\org\openjfx\javafx-graphics\21.0.6\javafx-graphics-21.0.6.jar" --add-modules javafx.controls,javafx.fxml
+      
+      방법 B) JavaFX SDK 사용 (직접 다운로드한 경우):
+      
+      --module-path "C:\path\to\javafx-sdk-21.0.6\lib" --add-modules javafx.controls,javafx.fxml,javafx.web,javafx.swing,javafx.media
+      
+   f) Apply 클릭
+   
+   g) Run 클릭
+
+
+[방법 3] Maven 로컬 저장소 경로 자동 찾기
+─────────────────────────────────────────
+
+위 방법이 복잡하다면, 다음 PowerShell 명령으로 경로를 찾을 수 있습니다:
+
+1. PowerShell 열기
+2. 다음 명령 실행:
+   
+   Get-ChildItem "$env:USERPROFILE\.m2\repository\org\openjfx" -Recurse -Filter "*.jar" | Select-Object FullName
+
+3. 나온 경로들을 세미콜론(;)으로 연결해서 --module-path에 넣기
+
+
+[가장 추천하는 방법]
+─────────────────────────────────────────
+
+✅ 방법 1 (Maven으로 실행)을 강력히 추천합니다!
+   - 설정이 필요 없음
+   - Maven이 자동으로 처리
+   - 오류 가능성 최소화
+
+
+[추가 확인 사항]
+─────────────────────────────────────────
+
+만약 위 방법들이 모두 안 되면:
+
+1. Java 버전 확인
+   - 프로젝트 우클릭 → Properties
+   - Java Build Path → Libraries
+   - JRE가 Java 21인지 확인
+
+2. Maven 의존성 확인
+   - 프로젝트 우클릭 → Maven → Update Project
+   - pom.xml이 올바르게 인식되는지 확인
+
+3. 이클립스 재시작
+   - 이클립스를 완전히 종료하고 다시 시작
+
+
+================================================================================
+

@@ -1,0 +1,92 @@
+================================================================================
+이클립스에서 EXE 파일 만들기 (간단 버전)
+================================================================================
+
+[가장 쉬운 방법] Launch4j 사용
+─────────────────────────────────────────
+
+1단계: JAR 파일 만들기
+───────────────────────
+
+1. 이클립스에서 프로젝트 우클릭
+2. Run As → Maven build... 클릭
+3. Goals에 입력: clean package
+4. Run 클릭
+5. 완료되면 target 폴더에 다음 파일이 생성됨:
+   - demo-1.0-SNAPSHOT.jar (Fat JAR - 모든 라이브러리 포함)
+
+
+2단계: Launch4j 설치 및 실행
+───────────────────────
+
+1. Launch4j 다운로드
+   - https://launch4j.sourceforge.net/ 접속
+   - "Download" 클릭
+   - Windows용 버전 다운로드 및 설치
+
+2. Launch4j 실행
+
+3. 설정하기:
+   
+   [Basic 탭]
+   - Output file: 
+     C:\Users\mkm05\OneDrive\문서\CursorAI_project\Java_project\JavaFXProject_PCT\target\PCTProject.exe
+   
+   - Jar: 
+     C:\Users\mkm05\OneDrive\문서\CursorAI_project\Java_project\JavaFXProject_PCT\target\demo-1.0-SNAPSHOT.jar
+   
+   - Don't wrap the jar: 체크 해제 (기본값 유지)
+   
+   [JRE 탭]
+   - Min JRE version: 21.0 입력
+   - 나머지는 비워두기
+   
+4. "Build wrapper" 버튼 클릭
+   
+   Launch4j 창에서:
+   - 상단 메뉴바에 "Build wrapper" 버튼이 있습니다
+   - 또는 File → Build wrapper 메뉴
+   - 또는 단축키: Ctrl + B
+   - 또는 창 오른쪽 상단/하단에 있는 "Build wrapper" 버튼
+   
+   → PCTProject.exe 파일이 target 폴더에 생성됩니다!
+
+
+✅ 완료!
+   이제 PCTProject.exe를 더블클릭하면 프로그램이 실행됩니다.
+   (단, 사용자 PC에 Java 21 이상이 설치되어 있어야 함)
+
+
+[고급 방법] jpackage 사용 (Java 런타임 포함)
+─────────────────────────────────────────
+
+이 방법은 Java를 포함한 완전한 실행 파일을 만듭니다.
+파일 크기는 크지만, 사용자 PC에 Java가 없어도 실행 가능합니다.
+
+1. pom.xml에 jpackage 플러그인 추가 (이미 가이드 문서 참고)
+
+2. 이클립스에서:
+   - 프로젝트 우클릭 → Run As → Maven build...
+   - Goals: clean compile jpackage:jpackage
+   - Run
+
+3. target/dist/PCTProject.exe 생성됨
+
+
+[비교]
+─────────────────────────────────────────
+
+Launch4j 방법:
+  ✅ 간단함
+  ✅ 파일 크기 작음
+  ❌ 사용자 PC에 Java 필요
+
+jpackage 방법:
+  ✅ Java 포함 (독립 실행)
+  ✅ 사용자 PC에 Java 불필요
+  ❌ 파일 크기 큼 (약 100MB+)
+  ❌ 설정 복잡
+
+
+================================================================================
+
