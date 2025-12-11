@@ -66,9 +66,19 @@ public class MainApp extends Application {
         helpBtn.setOnAction(e -> HelpView.showHelpDialog());
 
         Scene scene = new Scene(root, 1400, 900);
-        scene.getStylesheets().add(
-                MainApp.class.getResource("/css/app.css").toExternalForm()
-        );
+        // 리소스 경로를 유연하게 처리 (Eclipse export와 Maven 빌드 모두 지원)
+        String cssPath = "/css/app.css";
+        java.net.URL cssUrl = MainApp.class.getResource(cssPath);
+        if (cssUrl == null) {
+            // Eclipse export의 경우 resources/ 폴더 안에 있을 수 있음
+            cssPath = "/resources/css/app.css";
+            cssUrl = MainApp.class.getResource(cssPath);
+        }
+        if (cssUrl != null) {
+            scene.getStylesheets().add(cssUrl.toExternalForm());
+        } else {
+            System.err.println("Warning: CSS file not found at /css/app.css or /resources/css/app.css");
+        }
 
         // 🔹 반응형: 창 너비에 따라 배치 변경
         scene.widthProperty().addListener((obs, oldW, newW) -> {

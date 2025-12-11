@@ -159,7 +159,7 @@
                                     <mainClass>app.MainApp</mainClass>
                                 </transformer>
                             </transformers>
-                            <!-- JavaFX 모듈은 제외 (모듈 시스템 사용) -->
+                            <!-- 리소스 파일 포함 보장 -->
                             <filters>
                                 <filter>
                                     <artifact>org.openjfx:*</artifact>
@@ -167,7 +167,16 @@
                                         <exclude>module-info.class</exclude>
                                     </excludes>
                                 </filter>
+                                <!-- 리소스 파일은 포함 -->
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <includes>
+                                        <include>**</include>
+                                    </includes>
+                                </filter>
                             </filters>
+                            <!-- 리소스 파일이 제대로 포함되도록 설정 -->
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
                         </configuration>
                     </execution>
                 </executions>
